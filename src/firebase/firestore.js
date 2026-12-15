@@ -1086,6 +1086,9 @@ export const joinClassSession = async (uid, sessionCode, number) => {
     const sessionDoc = await getDoc(doc(db, 'sessions', code))
     const session = sessionDoc.exists() ? sessionDoc.data() : null
     if (!isSessionOpen(session)) {
+      if (session && session.active === false) {
+        return { success: false, error: '선생님이 입장을 닫은 수업이에요.\n선생님께 말씀드려 주세요.' }
+      }
       return { success: false, error: '사용할 수 없는 수업 코드입니다.\n선생님께 코드를 다시 확인해주세요.' }
     }
 

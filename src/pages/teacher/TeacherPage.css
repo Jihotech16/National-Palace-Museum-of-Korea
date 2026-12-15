@@ -992,3 +992,8 @@
   font-size: 13px;
   color: var(--danger);
 }
+
+/* 통계 카드가 하나뿐일 때 한 줄 전체 사용 */
+.teacher-stats-grid-single {
+  grid-template-columns: 1fr;
+}

@@ -15,6 +15,8 @@ function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  // 교사·관리자 계정으로 로그인된 기기: 입장하면 그 로그인은 풀리고 학생으로 들어감
+  const signedInAsTeacher = !!auth?.currentUser && !auth.currentUser.isAnonymous
 
   // 이미 이 기기로 입장한 학생이면 바로 박물관 선택으로 이동
   useEffect(() => {
@@ -81,6 +83,12 @@ function Login() {
             선생님이 알려준 수업 코드와<br/>내 번호를 입력하고 미션을 시작하세요.
           </p>
         </div>
+
+        {signedInAsTeacher && (
+          <p className="login-teacher-notice">
+            지금 선생님 계정으로 로그인되어 있어요. 학생으로 입장하면 선생님 로그인은 풀려요.
+          </p>
+        )}
 
         {/* Form Section */}
         <form id="student-login-form" onSubmit={handleSubmit} className="login-form-new">

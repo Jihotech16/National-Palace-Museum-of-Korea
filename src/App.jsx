@@ -49,7 +49,6 @@ function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [redirectPath, setRedirectPath] = useState('/choice-museum')
 
   useEffect(() => {
     try {
@@ -60,10 +59,6 @@ function App() {
           return
         }
         setUser(user)
-        if (user) {
-          // 로그인 시 박물관 선택 페이지로 리다이렉트
-          setRedirectPath('/choice-museum')
-        }
         setLoading(false)
         setError(null)
       })
@@ -104,7 +99,7 @@ function App() {
       <Routes>
         <Route 
           path="/login" 
-          element={user && !user.isAnonymous ? <Navigate to={redirectPath} replace /> : <Login />} 
+          element={<Login />} 
         />
         <Route 
           path="/teacher-login" 

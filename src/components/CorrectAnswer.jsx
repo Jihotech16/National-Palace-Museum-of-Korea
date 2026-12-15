@@ -13,7 +13,8 @@ function CorrectAnswer({
   onNext = null,
   onReplay = null,
   nextButtonText = '다음 문제로',
-  theme = 'purple' // 'purple' or 'blue'
+  theme = 'purple', // 'purple' or 'blue'
+  passedByTeacher = false // 현장에 없는 유물이라 선생님이 정답 처리한 문제
 }) {
   const [progress, setProgress] = useState(0)
   const [isLastQuestion, setIsLastQuestion] = useState(false)
@@ -148,12 +149,14 @@ function CorrectAnswer({
 
         {/* 축하 메시지 */}
         <div className="correct-answer-message">
-          <h1 className="correct-answer-title">정답입니다!</h1>
-          <p className="correct-answer-subtitle">훌륭한 관찰력이에요</p>
+          <h1 className="correct-answer-title">{passedByTeacher ? '정답 처리된 문제예요' : '정답입니다!'}</h1>
+          <p className="correct-answer-subtitle">{passedByTeacher ? '해설로 유물을 만나 보세요' : '훌륭한 관찰력이에요'}</p>
           <p className="correct-answer-description">
-            {isLastQuestion 
-              ? '이 전시관의 모든 문제를 완료하셨습니다! 훌륭해요!' 
-              : '잘하셨어요! 다음 문제로 넘어가볼까요?'}
+            {passedByTeacher
+              ? '해설을 읽고 다음 문제로 넘어가볼까요?'
+              : isLastQuestion
+                ? '이 전시관의 마지막 문제까지 왔어요! 훌륭해요!'
+                : '잘하셨어요! 다음 문제로 넘어가볼까요?'}
           </p>
         </div>
 

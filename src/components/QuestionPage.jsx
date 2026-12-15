@@ -185,6 +185,7 @@ function QuestionPage({ user, questionData }) {
         userId={user.uid}
         userEmail={user.email}
         theme={isSeoulHistoryMuseum ? 'blue' : 'purple'}
+        passedByTeacher={!!passScope}
         onReplay={() => {
           setShowCorrectAnswer(false)
           setSaved(false)

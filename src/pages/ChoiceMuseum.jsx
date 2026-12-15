@@ -48,6 +48,11 @@ function ChoiceMuseum({ user }) {
       setLoading(false)
       return
     }
+    // 교사·관리자 계정은 학생 문서가 없음 → 학생 입장 화면으로
+    if (!user.isAnonymous) {
+      navigate('/login', { replace: true })
+      return
+    }
     
     try {
       setLoading(true)

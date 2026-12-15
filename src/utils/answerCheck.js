@@ -238,7 +238,7 @@ export const ANSWERS = {
     seoulEmpire05Answer: '한성순보' // 조선 최초의 신문
   },
   seoulEmpire06: {
-    seoulEmpire06Answer: '7' // 팔괘장 7동 정장
+    seoulEmpire06Answer: '7' // 팔괘장 7등 정장
   },
   seoulEmpire07: {
     seoulEmpire07Answer: '고종' // 대한제국을 선포한 황제

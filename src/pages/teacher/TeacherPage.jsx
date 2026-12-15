@@ -16,8 +16,6 @@ function TeacherPage() {
   const [participatingStudents, setParticipatingStudents] = useState(0)
   const [averageProgress, setAverageProgress] = useState(0)
   const [completedStudents, setCompletedStudents] = useState(0)
-  const [helpRequests, setHelpRequests] = useState(0)
-  const [previousCompletedCount, setPreviousCompletedCount] = useState(0)
   const [showEndActivityModal, setShowEndActivityModal] = useState(false)
   const [endActivityForm, setEndActivityForm] = useState({
     schoolCode: '',
@@ -107,13 +105,9 @@ function TeacherPage() {
         const completedCount = Object.values(progressResult.progress).filter(
           p => p.progress >= 100
         ).length
-        setPreviousCompletedCount(completedStudents)
         setCompletedStudents(completedCount)
       }
 
-      // 도움 요청은 임시로 0 (추후 구현)
-      setHelpRequests(0)
-      
       setLoading(false)
     } catch (error) {
       console.error('학생 데이터 로드 오류:', error)
@@ -121,8 +115,6 @@ function TeacherPage() {
     }
   }
 
-  // 완료 학생 증가량 계산
-  const completedIncrease = completedStudents - previousCompletedCount
 
   const handleMenuClick = () => {
     setShowSidebar(true)
@@ -325,33 +317,17 @@ function TeacherPage() {
             </div>
           </section>
 
-          <section className="teacher-stats-grid">
+          <section className="teacher-stats-grid teacher-stats-grid-single">
             <div className="teacher-stat-card teacher-stat-card-active">
               <div className="teacher-stat-header">
                 <span className="material-symbols-outlined teacher-stat-icon teacher-stat-icon-green">check_circle</span>
                 <span className="teacher-stat-label">모두 탐험한 학생</span>
               </div>
               <div className="teacher-stat-content">
-                <p className="teacher-stat-value">{completedStudents}</p>
-                {completedIncrease > 0 && (
-                  <span className="teacher-stat-badge teacher-stat-badge-green">+{completedIncrease}명 증가</span>
-                )}
-                {completedIncrease === 0 && completedStudents > 0 && (
-                  <span className="teacher-stat-badge teacher-stat-badge-green">완료</span>
-                )}
-              </div>
-            </div>
-            <div className="teacher-stat-card teacher-stat-card-help">
-              <div className="teacher-stat-header">
-                <span className="material-symbols-outlined teacher-stat-icon teacher-stat-icon-red teacher-stat-icon-pulse">notifications_active</span>
-                <span className="teacher-stat-label teacher-stat-label-red">도움 요청</span>
-              </div>
-              <div className="teacher-stat-content">
-                <p className="teacher-stat-value teacher-stat-value-red">
-                  {helpRequests}
-                  <span className="teacher-stat-value-unit">건</span>
+                <p className="teacher-stat-value">
+                  {completedStudents}
+                  <span className="teacher-stat-value-unit">명</span>
                 </p>
-                <span className="material-symbols-outlined teacher-stat-arrow">arrow_forward</span>
               </div>
             </div>
           </section>
@@ -382,7 +358,7 @@ function TeacherPage() {
               </div>
               <div className="teacher-feature-content">
                 <h4 className="teacher-feature-title">문제 및 정답 관리</h4>
-                <p className="teacher-feature-subtitle">미스터리 문제 수정 및 힌트 설정</p>
+                <p className="teacher-feature-subtitle">문제·정답 미리 보기, 현장에 없는 유물 정답 처리</p>
               </div>
               <span className="material-symbols-outlined teacher-feature-arrow">chevron_right</span>
             </button>

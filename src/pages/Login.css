@@ -244,3 +244,13 @@
 .login-submit-icon-new {
   font-size: 20px;
 }
+
+.login-teacher-notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #FFF4E0;
+  color: #7A4B00;
+  font-size: 14px;
+  line-height: 1.5;
+}

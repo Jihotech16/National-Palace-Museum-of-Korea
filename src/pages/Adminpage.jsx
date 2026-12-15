@@ -642,7 +642,7 @@ function Adminpage() {
                       </div>
                       <p className="admin-detail-password-info">
                         <span className="material-symbols-outlined">info</span>
-                        학교 코드로 접속 시 필요한 6자리 비밀번호입니다.
+                        선생님이 학교 코드로 로그인할 때 쓰는 비밀번호입니다 (6자 이상).
                       </p>
                     </div>
                   </div>
