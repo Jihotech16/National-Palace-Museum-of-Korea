@@ -20,6 +20,7 @@ import {
   orderBy,
   writeBatch,
   arrayUnion,
+  deleteField,
   increment,
   serverTimestamp,
   Timestamp
@@ -401,4 +402,47 @@ test('교사 이메일 형식이 아니면 교사로 인정되지 않는다', as
   }).firestore()
   await joinBatch(anon('dev1'), 'dev1')
   await assertFails(getDoc(doc(fake, 'users', `${CLASS_ID}-5`)))
+})
+
+// ---------- 현장에 없는 유물: 모두 정답 처리 ----------
+
+const passDoc = (activityId) => ({ passed: { [activityId]: CLASS_ID }, updatedAt: serverTimestamp() })
+
+test('교사는 우리 반·우리 학교 문제를 정답 처리할 수 있고, 다른 반·학교는 안 된다', async () => {
+  const t = teacher()
+  await assertSucceeds(setDoc(doc(t, 'questionPasses', CLASS_ID), passDoc('dragon'), { merge: true }))
+  await assertSucceeds(setDoc(doc(t, 'questionPasses', 'S1'), passDoc('peony'), { merge: true }))
+  await assertFails(setDoc(doc(t, 'questionPasses', OTHER_CLASS_ID), passDoc('dragon'), { merge: true }))
+  await assertFails(setDoc(doc(t, 'questionPasses', 'S2'), passDoc('dragon'), { merge: true }))
+  // 한 번에 여러 문제를 바꾸거나 다른 필드를 넣을 수 없음
+  await assertFails(setDoc(doc(t, 'questionPasses', CLASS_ID), {
+    passed: { a1: CLASS_ID, a2: CLASS_ID }
+  }, { merge: true }))
+  await assertFails(setDoc(doc(t, 'questionPasses', CLASS_ID), { passed: {}, note: 'x' }, { merge: true }))
+  // 취소(키 삭제)는 가능
+  await assertSucceeds(setDoc(doc(t, 'questionPasses', CLASS_ID), {
+    passed: { dragon: deleteField() }, updatedAt: serverTimestamp()
+  }, { merge: true }))
+})
+
+test('학생은 우리 반·우리 학교 정답 처리만 읽을 수 있고 바꿀 수 없다', async () => {
+  await setDoc(doc(teacher(), 'questionPasses', CLASS_ID), passDoc('dragon'), { merge: true })
+  await setDoc(doc(teacher(), 'questionPasses', 'S1'), passDoc('peony'), { merge: true })
+  await setDoc(doc(teacher(OTHER_CLASS_ID), 'questionPasses', OTHER_CLASS_ID), passDoc('dragon'), { merge: true })
+  await joinBatch(anon('dev1'), 'dev1')
+  const s = anon('dev1')
+  await assertSucceeds(getDoc(doc(s, 'questionPasses', CLASS_ID)))
+  await assertSucceeds(getDoc(doc(s, 'questionPasses', 'S1')))
+  await assertFails(getDoc(doc(s, 'questionPasses', OTHER_CLASS_ID)))
+  await assertFails(setDoc(doc(s, 'questionPasses', CLASS_ID), passDoc('seal'), { merge: true }))
+  // 입장하지 않은 기기는 읽을 수 없음
+  await assertFails(getDoc(doc(anon('stranger'), 'questionPasses', CLASS_ID)))
+})
+
+test('활동 종료 때 교사는 우리 반 정답 처리만 지울 수 있다', async () => {
+  await setDoc(doc(teacher(), 'questionPasses', CLASS_ID), passDoc('dragon'), { merge: true })
+  await setDoc(doc(teacher(), 'questionPasses', 'S1'), passDoc('peony'), { merge: true })
+  await assertFails(deleteDoc(doc(teacher(OTHER_CLASS_ID), 'questionPasses', CLASS_ID)))
+  await assertFails(deleteDoc(doc(teacher(), 'questionPasses', 'S1')))
+  await assertSucceeds(deleteDoc(doc(teacher(), 'questionPasses', CLASS_ID)))
 })

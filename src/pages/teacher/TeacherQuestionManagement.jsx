@@ -5,6 +5,7 @@ import { QUESTION_DATA } from '../../data/questions'
 import { ANSWERS } from '../../utils/answerCheck'
 import { EXHIBITION_HALL_ACTIVITIES } from '../../utils/activityOrder'
 import { formatTeacherGroupLabel } from '../../utils/teacherGroupLabel'
+import { getQuestionPasses, setQuestionPass } from '../../firebase/firestore'
 import './TeacherQuestionManagement.css'
 import './TeacherPage.css'
 
@@ -16,6 +17,10 @@ function TeacherQuestionManagement() {
   const [selectedHall, setSelectedHall] = useState(null)
   const [expandedQuestions, setExpandedQuestions] = useState({})
   const [showSidebar, setShowSidebar] = useState(false)
+  // 전시되지 않은 유물 문제의 '모두 정답 처리' 상태: { activityId: 'school' | 'class' }
+  const [passes, setPasses] = useState({})
+  const [passSaving, setPassSaving] = useState(null)
+  const [passError, setPassError] = useState('')
 
   useEffect(() => {
     loadTeacherData()
@@ -27,6 +32,7 @@ function TeacherQuestionManagement() {
       if (savedTeacherData) {
         const data = JSON.parse(savedTeacherData)
         setTeacherData(data)
+        loadPasses(data)
       } else {
         navigate('/teacher-login')
       }
@@ -34,6 +40,33 @@ function TeacherQuestionManagement() {
       console.error('교사 데이터 로드 오류:', error)
     }
   }
+
+  const loadPasses = async (data) => {
+    const classId = `${data.schoolCode}-${data.grade}-${data.classNum}`
+    setPasses(await getQuestionPasses(data.schoolCode, classId))
+  }
+
+  // 정답 처리 켜기/끄기 (scope: 'class' = 우리 반, 'school' = 우리 학교 전체)
+  const handlePassChange = async (activityId, title, scope, passed) => {
+    if (!teacherData) return
+    const target = scope === 'school' ? '우리 학교 전체' : '우리 반'
+    const message = passed
+      ? `'${title}' 문제를 ${target} 학생 모두 정답으로 처리할까요?\n\n유물이 전시되어 있지 않을 때 사용하세요. 학생 화면에는 정답과 해설이 보이고 바로 다음 문제로 넘어갈 수 있어요.`
+      : `'${title}' 문제의 ${target} 정답 처리를 취소할까요?\n\n학생들이 다시 직접 답을 입력해야 해요.`
+    if (!window.confirm(message)) return
+
+    setPassSaving(activityId)
+    setPassError('')
+    const { schoolCode, grade, classNum } = teacherData
+    const result = await setQuestionPass(schoolCode, grade, classNum, activityId, scope, passed)
+    if (!result.success) {
+      setPassError('정답 처리를 저장하지 못했어요. 다시 로그인한 뒤 시도해주세요.')
+    }
+    await loadPasses(teacherData)
+    setPassSaving(null)
+  }
+
+  const passedCount = Object.keys(passes).length
 
   const hallInfo = {
     '1_King_of_Joseon': { name: '1관: 조선의 국왕', color: 'orange', icon: 'crown', museum: 'palace' },
@@ -157,6 +190,14 @@ function TeacherQuestionManagement() {
 
         <main className="teacher-main">
           <div className="teacher-question-content">
+            <p className="teacher-question-pass-guide">
+              <span className="material-symbols-outlined">info</span>
+              <span>
+                현장에 없는 유물이 있으면 문제를 펼쳐 '모두 정답 처리'를 눌러주세요.
+                {passedCount > 0 && <strong> 지금 정답 처리한 문제 {passedCount}개</strong>}
+              </span>
+            </p>
+            {passError && <p className="teacher-question-pass-error">{passError}</p>}
             {/* 박물관 또는 전시관 선택 */}
             <section className="teacher-question-halls">
               <h2 className="teacher-question-section-title">
@@ -276,6 +317,11 @@ function TeacherQuestionManagement() {
                           <div className="teacher-question-item-info">
                             <span className="teacher-question-item-number">{question.questionNumber}</span>
                             <h3 className="teacher-question-item-title">{question.title}</h3>
+                            {passes[activityId] && (
+                              <span className="teacher-question-pass-badge">
+                                {passes[activityId] === 'school' ? '학교 전체 정답 처리' : '우리 반 정답 처리'}
+                              </span>
+                            )}
                           </div>
                           <span className={`material-symbols-outlined teacher-question-item-arrow ${isExpanded ? 'teacher-question-item-arrow-expanded' : ''}`}>
                             expand_more
@@ -305,6 +351,69 @@ function TeacherQuestionManagement() {
                               </div>
                             </div>
                             
+                            <div className="teacher-question-pass">
+                              <h4 className="teacher-question-pass-title">
+                                <span className="material-symbols-outlined">visibility_off</span>
+                                현장에 이 유물이 없나요?
+                              </h4>
+                              <p className="teacher-question-pass-desc">
+                                모두 정답으로 처리하면 학생 화면에 정답과 해설이 보이고, 진행률에도 완료로 계산돼요.
+                              </p>
+                              {passes[activityId] === 'school' ? (
+                                <button
+                                  type="button"
+                                  className="teacher-question-pass-btn teacher-question-pass-btn-undo"
+                                  disabled={passSaving === activityId}
+                                  onClick={() => handlePassChange(activityId, question.title, 'school', false)}
+                                >
+                                  학교 전체 정답 처리 취소
+                                </button>
+                              ) : passes[activityId] === 'class' ? (
+                                <div className="teacher-question-pass-actions">
+                                  <button
+                                    type="button"
+                                    className="teacher-question-pass-btn teacher-question-pass-btn-undo"
+                                    disabled={passSaving === activityId}
+                                    onClick={() => handlePassChange(activityId, question.title, 'class', false)}
+                                  >
+                                    우리 반 정답 처리 취소
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="teacher-question-pass-btn"
+                                    disabled={passSaving === activityId}
+                                    onClick={() => handlePassChange(activityId, question.title, 'school', true)}
+                                  >
+                                    우리 학교 전체로 넓히기
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="teacher-question-pass-actions">
+                                  <button
+                                    type="button"
+                                    className="teacher-question-pass-btn"
+                                    disabled={passSaving === activityId}
+                                    onClick={() => handlePassChange(activityId, question.title, 'class', true)}
+                                  >
+                                    우리 반 모두 정답 처리
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="teacher-question-pass-btn"
+                                    disabled={passSaving === activityId}
+                                    onClick={() => handlePassChange(activityId, question.title, 'school', true)}
+                                  >
+                                    우리 학교 전체 정답 처리
+                                  </button>
+                                </div>
+                              )}
+                              {passes[activityId] === 'school' && (
+                                <p className="teacher-question-pass-desc">
+                                  학교 전체 처리는 같은 학교의 다른 선생님 반에도 적용돼요.
+                                </p>
+                              )}
+                            </div>
+
                             {question.explanation && (
                               <div className="teacher-question-item-explanation">
                                 <h4 className="teacher-question-explanation-title">설명</h4>

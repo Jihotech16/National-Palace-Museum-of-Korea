@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { saveActivityData, getActivityData } from '../firebase/firestore'
+import { saveActivityData, getActivityData, getQuestionPassForStudent } from '../firebase/firestore'
 import { getNextActivityPath, getPreviousActivityPath, getActivityIdFromPath, getExhibitionHallFromActivityId } from '../utils/activityOrder'
-import { checkAnswer, checkMultipleAnswers } from '../utils/answerCheck'
+import { checkAnswer, checkMultipleAnswers, ANSWERS } from '../utils/answerCheck'
 import ActivityFooter from './ActivityFooter'
 import CorrectAnswer from './CorrectAnswer'
 import ErrorToast from './ErrorToast'
@@ -36,6 +36,8 @@ function QuestionPage({ user, questionData }) {
   const [saved, setSaved] = useState(false)
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false)
   const [error, setError] = useState('')
+  // 선생님이 '모두 정답 처리'한 문제 ('school' | 'class' | null)
+  const [passScope, setPassScope] = useState(null)
 
   const currentActivityId = getActivityIdFromPath(location.pathname)
   const previousPath = currentActivityId ? getPreviousActivityPath(currentActivityId) : null
@@ -96,6 +98,7 @@ function QuestionPage({ user, questionData }) {
   }, [error])
 
   const loadData = async () => {
+    getQuestionPassForStudent(user.uid, activityId).then(setPassScope)
     const result = await getActivityData(user.uid, activityId, user.email)
     if (result.success && result.data) {
       if (inputType === 'multiple') {
@@ -286,7 +289,13 @@ function QuestionPage({ user, questionData }) {
     }
   }
 
-  const paddingBottom = inputType === 'multiple' ? '420px' : '180px'
+  // 정답 처리된 문제에서 보여 줄 정답
+  const correctAnswerText = (() => {
+    const value = ANSWERS[activityId]?.[answerField]
+    return Array.isArray(value) ? value.join(', ') : value || ''
+  })()
+
+  const paddingBottom = passScope ? '140px' : inputType === 'multiple' ? '420px' : '180px'
   const containerClass = isSeoulHistoryMuseum 
     ? getZoneClass('start-container')
     : 'joseon-royal-court-start-container'
@@ -343,6 +352,21 @@ function QuestionPage({ user, questionData }) {
           </div>
         </article>
 
+        {passScope && (
+          <div className="activity-pass-notice" role="status">
+            <span className="material-symbols-outlined">verified</span>
+            <div>
+              <p className="activity-pass-notice-title">선생님이 정답 처리한 문제예요</p>
+              <p className="activity-pass-notice-text">
+                이 유물은 지금 전시되어 있지 않아 {passScope === 'school' ? '우리 학교' : '우리 반'} 모두 정답으로 처리했어요.
+              </p>
+              {correctAnswerText && (
+                <p className="activity-pass-notice-answer">정답: {correctAnswerText}</p>
+              )}
+            </div>
+          </div>
+        )}
+
         <ErrorToast message={error} isVisible={!!error} />
       </main>
 
@@ -355,7 +379,18 @@ function QuestionPage({ user, questionData }) {
         maxWidth: 'var(--page-max)',
         zIndex: 40 
       }}>
-        {inputType === 'multiple' ? (
+        {passScope ? (
+          <div className="activity-pass-footer">
+            <button
+              type="button"
+              className="activity-pass-next-btn"
+              onClick={() => setShowCorrectAnswer(true)}
+            >
+              해설 보고 다음 문제로
+              <span className="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+        ) : inputType === 'multiple' ? (
           <ActivityFooter
             answerValue=""
             onAnswerChange={() => {}}

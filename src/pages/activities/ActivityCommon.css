@@ -489,3 +489,60 @@ main > article:is(.activity-problem-card, .activity-seal-problem-card, .activity
     height: 300px;
   }
 }
+
+/* ----------------------------------------------------------
+   선생님이 '모두 정답 처리'한 문제 (전시되지 않은 유물)
+   ---------------------------------------------------------- */
+.activity-pass-notice {
+  display: flex;
+  gap: 12px;
+  margin: 16px 20px 0; /* 문제 카드와 같은 좌우 여백 */
+  padding: 16px;
+  background: var(--jade-soft);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.activity-pass-notice > .material-symbols-outlined {
+  color: var(--jade);
+  font-size: 24px;
+}
+
+.activity-pass-notice-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--jade);
+}
+
+.activity-pass-notice-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.activity-pass-notice-answer {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.activity-pass-footer {
+  padding: 24px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(246, 241, 231, 0), var(--paper) 24px);
+}
+
+.activity-pass-next-btn {
+  width: 100%;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-inverse);
+  background: var(--jade);
+  border-radius: var(--radius);
+}

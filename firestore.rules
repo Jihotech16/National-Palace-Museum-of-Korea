@@ -223,6 +223,31 @@ service cloud.firestore {
         request.resource.data.readBy[myStudentId()] == true;
     }
     
+    // questionPasses 컬렉션: 현장에 없는 유물 문제를 '모두 정답 처리' (교사가 설정, 학생은 읽기만)
+    // 문서 ID는 학교 코드(학교 전체) 또는 반 ID(우리 반), passed: { activityId: 처리한 교사 ID }
+    match /questionPasses/{scopeId} {
+      function isMyScopeAsTeacher() {
+        return scopeId == getTeacherIdFromEmail() || scopeId == get(teacherPath()).data.schoolCode;
+      }
+      function isMyScopeAsStudent() {
+        let me = get(/databases/$(database)/documents/users/$(myStudentId())).data;
+        return scopeId == me.classId || scopeId == me.schoolCode;
+      }
+
+      allow get: if (isTeacher() && isMyScopeAsTeacher()) || (isStudent() && isMyScopeAsStudent());
+
+      // 교사는 자기 반·자기 학교 문서에서 한 번에 한 문제만 켜거나 끔
+      allow create, update: if isTeacher() && isMyScopeAsTeacher() &&
+        request.resource.data.keys().hasOnly(['passed', 'updatedAt']) &&
+        request.resource.data.passed is map &&
+        request.resource.data.passed
+          .diff(resource == null ? {} : resource.data.get('passed', {}))
+          .affectedKeys().size() <= 1;
+
+      // 활동 종료 시 우리 반 문서만 삭제
+      allow delete: if isTeacher() && scopeId == getTeacherIdFromEmail();
+    }
+
     // usageStats 컬렉션: 학교별·월별 이용 현황 (숫자만, 개인정보 없음)
     match /usageStats/{statId} {
       allow read: if isAdmin();

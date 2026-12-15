@@ -57,8 +57,98 @@ const readActivitiesStatus = async (studentId) => {
   return status
 }
 
-const getStudentStatus = async (student) =>
-  student.progress ? { ...student.progress } : readActivitiesStatus(student.studentId)
+// ========== 문제 정답 처리 (전시되지 않은 유물) ==========
+// 문제를 낼 때는 있었는데 현장에 가 보니 유물이 빠져 있는 경우,
+// 교사가 그 문제를 '우리 반' 또는 '우리 학교 전체' 학생 모두 정답으로 처리합니다.
+// questionPasses/{범위ID}: 범위ID는 학교 코드(학교 전체) 또는 반 ID(우리 반)
+//   passed: { activityId: 처리한 교사 ID }
+// 학생 답안 문서는 건드리지 않고, 진행 상태를 계산할 때 정답 처리한 문제를 완료로 더합니다.
+const PASSES_CACHE_MS = 30000
+const passesCache = new Map()
+
+const readPassDoc = (scopeId) => {
+  const cached = passesCache.get(scopeId)
+  if (cached && Date.now() - cached.at < PASSES_CACHE_MS) return cached.promise
+  const promise = getDoc(doc(db, 'questionPasses', scopeId))
+    .then((snap) => (snap.exists() ? snap.data().passed || {} : {}))
+    .catch((error) => {
+      // 정답 처리를 읽지 못해도 학생 활동은 계속되도록 빈 값으로 둠
+      console.error('정답 처리 정보 조회 오류:', error)
+      passesCache.delete(scopeId)
+      return {}
+    })
+  passesCache.set(scopeId, { at: Date.now(), promise })
+  return promise
+}
+
+// { activityId: 'school' | 'class' } (학교 전체 처리가 우선)
+export const getQuestionPasses = async (schoolCode, classId) => {
+  if (!db) return {}
+  const [schoolPassed, classPassed] = await Promise.all([
+    schoolCode ? readPassDoc(String(schoolCode)) : {},
+    classId ? readPassDoc(classId) : {}
+  ])
+  const passes = {}
+  Object.keys(classPassed).forEach((id) => { passes[id] = 'class' })
+  Object.keys(schoolPassed).forEach((id) => { passes[id] = 'school' })
+  return passes
+}
+
+const withPasses = (status, passes) => {
+  const merged = { ...status }
+  Object.keys(passes).forEach((id) => { merged[id] = true })
+  return merged
+}
+
+// 교사: 문제 정답 처리 켜기/끄기 (scope: 'class' = 우리 반, 'school' = 우리 학교 전체)
+export const setQuestionPass = async (schoolCode, grade, classNum, activityId, scope, passed) => {
+  try {
+    const classId = `${schoolCode}-${grade}-${classNum}`
+    const scopeId = scope === 'school' ? String(schoolCode) : classId
+    await setDoc(doc(db, 'questionPasses', scopeId), {
+      passed: { [activityId]: passed ? classId : deleteField() },
+      updatedAt: serverTimestamp()
+    }, { merge: true })
+    passesCache.delete(scopeId)
+    return { success: true }
+  } catch (error) {
+    console.error('정답 처리 저장 오류:', error)
+    return { success: false, error: error.message }
+  }
+}
+
+const getStudentStatus = async (student) => {
+  const [status, passes] = await Promise.all([
+    student.progress ? { ...student.progress } : readActivitiesStatus(student.studentId),
+    getQuestionPasses(student.schoolCode, student.classId)
+  ])
+  return withPasses(status, passes)
+}
+
+// 학생: 지금 문제가 선생님 정답 처리된 문제인지 ('school' | 'class' | null)
+export const getQuestionPassForStudent = async (userId, activityId) => {
+  try {
+    const studentId = await resolveStudentId(userId)
+    if (!studentId) return null
+    const scope = await getStudentScope(studentId)
+    const passes = await getQuestionPasses(scope.schoolCode, scope.classId)
+    return passes[activityId] || null
+  } catch (error) {
+    console.error('정답 처리 확인 오류:', error)
+    return null
+  }
+}
+
+// 학생의 학교·반 (세션 중에 바뀌지 않으므로 캐시)
+const studentScopeCache = new Map()
+const getStudentScope = async (studentId) => {
+  if (studentScopeCache.has(studentId)) return studentScopeCache.get(studentId)
+  const userDoc = await getDoc(doc(db, 'users', studentId))
+  const data = userDoc.exists() ? userDoc.data() : {}
+  const scope = { schoolCode: data.schoolCode, classId: data.classId }
+  if (userDoc.exists()) studentScopeCache.set(studentId, scope)
+  return scope
+}
 
 // 사용자 활동지 데이터 저장 (구조 문서 기반)
 export const saveActivityData = async (userId, activityId, data, questionData = null, userEmail = null) => {
@@ -210,10 +300,17 @@ export const getAllActivityStatus = async (userId, userEmail = null) => {
     }
     
     const userDoc = await getDoc(doc(db, 'users', studentId))
-    const progress = userDoc.exists() ? userDoc.data().progress : null
-    const status = progress ? { ...progress } : await readActivitiesStatus(studentId)
+    const userData = userDoc.exists() ? userDoc.data() : {}
+    if (userDoc.exists()) {
+      studentScopeCache.set(studentId, { schoolCode: userData.schoolCode, classId: userData.classId })
+    }
+    const progress = userData.progress || null
+    const [status, passes] = await Promise.all([
+      progress ? { ...progress } : readActivitiesStatus(studentId),
+      getQuestionPasses(userData.schoolCode, userData.classId)
+    ])
     
-    return { success: true, status }
+    return { success: true, status: withPasses(status, passes) }
   } catch (error) {
     return { success: false, error: error.message, status: {} }
   }
@@ -587,6 +684,8 @@ export const deleteClassData = async (schoolCode, grade, classNum, password) => 
       ...sessionsSnapshot.docs.map((d) => deleteDoc(d.ref))
     ])
     await deleteDoc(doc(db, 'classes', classId))
+    await deleteDoc(doc(db, 'questionPasses', classId)) // 우리 반 정답 처리 (학교 전체 처리는 유지)
+    passesCache.delete(classId)
 
     return { success: true, deletedStudents: usersSnapshot.size }
   } catch (error) {

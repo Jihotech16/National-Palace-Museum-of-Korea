@@ -284,3 +284,108 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ----------------------------------------------------------
+   현장에 없는 유물: 모두 정답 처리
+   ---------------------------------------------------------- */
+.teacher-question-pass-guide {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--jade-soft);
+  border-radius: var(--radius-sm);
+}
+
+.teacher-question-pass-guide .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--jade);
+}
+
+.teacher-question-pass-guide strong {
+  color: var(--jade);
+}
+
+.teacher-question-pass-error {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: var(--radius-sm);
+}
+
+.teacher-question-pass-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--jade);
+  background: var(--jade-soft);
+  border-radius: var(--radius-full);
+}
+
+.teacher-question-pass {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px dashed var(--jade);
+  border-radius: var(--radius);
+}
+
+.teacher-question-pass-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.teacher-question-pass-title .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--jade);
+}
+
+.teacher-question-pass-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.teacher-question-pass-desc:last-child {
+  margin: 10px 0 0;
+}
+
+.teacher-question-pass-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher-question-pass-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-inverse);
+  background: var(--jade);
+  border-radius: var(--radius-sm);
+}
+
+.teacher-question-pass-btn-undo {
+  color: var(--jade);
+  background: transparent;
+  border: 1px solid var(--jade);
+}
+
+.teacher-question-pass-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
