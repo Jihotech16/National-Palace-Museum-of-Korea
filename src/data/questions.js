@@ -168,7 +168,7 @@ export const QUESTION_DATA = {
     multipleCount: 5,
     multipleLabels: ['1번째 자연물', '2번째 자연물', '3번째 자연물', '4번째 자연물', '5번째 자연물']
   },
-  sealAnimal: {
+  education: {
     activityId: 'education',
     questionNumber: '06',
     title: '국왕의 교육',

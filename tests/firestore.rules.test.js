@@ -38,10 +38,11 @@ let testEnv
 const anon = (uid) =>
   testEnv.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore()
 
-const teacher = (classId = CLASS_ID) =>
+// version > 0: 학교 비밀번호를 바꾼 뒤 새로 만든 계정 ({교사ID}@v{버전}.teacher.local)
+const teacher = (classId = CLASS_ID, version = 0) =>
   testEnv
-    .authenticatedContext(`teacher-${classId}`, {
-      email: `${classId}@teacher.local`,
+    .authenticatedContext(`teacher-${classId}-v${version}`, {
+      email: version > 0 ? `${classId}@v${version}.teacher.local` : `${classId}@teacher.local`,
       firebase: { sign_in_provider: 'password' }
     })
     .firestore()
@@ -90,6 +91,7 @@ beforeEach(async () => {
     for (const classId of [CLASS_ID, OTHER_CLASS_ID]) {
       await setDoc(doc(db, 'teachers', classId), { teacherId: classId, schoolCode: 'S1', passwordHash: 'hash' })
     }
+    await setDoc(doc(db, 'schoolSecrets', 'S1'), { passwordHash: 'hash' })
     await setDoc(doc(db, 'sessions', CODE), { code: CODE, classId: CLASS_ID, active: true, expiresAt: days(7) })
     await setDoc(doc(db, 'sessions', CLOSED_CODE), { code: CLOSED_CODE, classId: CLASS_ID, active: false, expiresAt: days(7) })
     await setDoc(doc(db, 'sessions', EXPIRED_CODE), { code: EXPIRED_CODE, classId: CLASS_ID, active: true, expiresAt: days(-1) })
@@ -361,4 +363,42 @@ test('이용 현황은 관리자만 볼 수 있고 학생은 기록할 수 없�
   await assertFails(setDoc(doc(anon('dev1'), 'usageStats', STAT_ID), {
     month: MONTH, schoolCode: 'S1', sessionsCreated: increment(1)
   }, { merge: true }))
+})
+
+// ---------- 학교 비밀번호 변경 ----------
+
+// 관리자가 학교 비밀번호를 바꾼 상황 (schoolSecrets 해시만 바뀜)
+const changeSchoolPassword = (passwordHash) =>
+  testEnv.withSecurityRulesDisabled((context) =>
+    setDoc(doc(context.firestore(), 'schoolSecrets', 'S1'), { passwordHash }))
+
+const teacherDoc = (passwordHash) => ({
+  teacherId: CLASS_ID, schoolCode: 'S1', grade: 3, classNum: 2, passwordHash
+})
+
+test('학교 비밀번호가 바뀌면 예전 비밀번호로 등록된 교사는 권한을 잃는다', async () => {
+  await joinBatch(anon('dev1'), 'dev1')
+  await assertSucceeds(getDoc(doc(teacher(), 'users', `${CLASS_ID}-5`)))
+  await changeSchoolPassword('newhash')
+  await assertFails(getDoc(doc(teacher(), 'users', `${CLASS_ID}-5`)))
+  await assertFails(getDoc(doc(teacher(), 'schoolSecrets', 'S1')))
+})
+
+test('학교 비밀번호를 바꾼 뒤 새 비밀번호로 새 계정(v1)에서 다시 등록하면 권한이 돌아온다', async () => {
+  await joinBatch(anon('dev1'), 'dev1')
+  await changeSchoolPassword('newhash')
+  const t = teacher(CLASS_ID, 1)
+  // 예전 비밀번호 해시로는 다시 등록할 수 없음
+  await assertFails(setDoc(doc(t, 'teachers', CLASS_ID), teacherDoc('hash')))
+  await assertSucceeds(setDoc(doc(t, 'teachers', CLASS_ID), teacherDoc('newhash')))
+  await assertSucceeds(getDoc(doc(t, 'users', `${CLASS_ID}-5`)))
+  await assertSucceeds(getDoc(doc(t, 'schoolSecrets', 'S1')))
+})
+
+test('교사 이메일 형식이 아니면 교사로 인정되지 않는다', async () => {
+  const fake = testEnv.authenticatedContext('fake', {
+    email: `${CLASS_ID}@vx.teacher.local`, firebase: { sign_in_provider: 'password' }
+  }).firestore()
+  await joinBatch(anon('dev1'), 'dev1')
+  await assertFails(getDoc(doc(fake, 'users', `${CLASS_ID}-5`)))
 })

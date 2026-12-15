@@ -453,11 +453,33 @@ export const verifySchoolPassword = async (schoolCode, password) => {
   }
 }
 
+// 교사 권한 확인: 학교 비밀번호가 바뀐 뒤 예전 로그인 상태로 들어오면 false
+// (보안 규칙이 교사 문서의 비밀번호 해시와 현재 학교 비밀번호 해시를 비교함)
+export const checkTeacherAccess = async (schoolCode) => {
+  try {
+    if (!db) return true
+    await auth?.authStateReady?.() // 새로고침 직후 로그인 상태가 복원될 때까지 기다림
+    await getDoc(doc(db, 'schoolSecrets', schoolCode))
+    return true
+  } catch (error) {
+    // 네트워크 오류 등은 여기서 막지 않고, 권한이 없을 때만 다시 로그인하게 함
+    return error.code !== 'permission-denied'
+  }
+}
+
+// 학교 비밀번호 버전 (로그인 전에도 읽을 수 있는 schools 문서에 저장, 없으면 0)
+export const getSchoolPasswordVersion = async (schoolCode) => {
+  const schoolDoc = await getDoc(doc(db, 'schools', schoolCode))
+  return schoolDoc.exists() ? Number(schoolDoc.data().passwordVersion || 0) : 0
+}
+
 // 학교 비밀번호 변경
+// 버전을 올리면 교사는 새 비밀번호로 새 계정(@v{버전}.teacher.local)을 만들어 로그인하고,
+// 예전 비밀번호로 등록된 교사 계정은 보안 규칙에서 권한을 잃습니다.
 export const updateSchoolPassword = async (schoolCode, newPassword) => {
   try {
     await setSchoolPasswordHash(schoolCode, newPassword)
-    return await updateSchool(schoolCode, { password: deleteField() })
+    return await updateSchool(schoolCode, { password: deleteField(), passwordVersion: increment(1) })
   } catch (error) {
     console.error('학교 비밀번호 변경 오류:', error)
     return { success: false, error: error.message }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { signInAsTeacher, signInAsAdmin } from '../../firebase/auth'
 import { normalizeSchoolCode } from '../../firebase/firestore'
 import './TeacherLogin.css'
@@ -16,7 +16,9 @@ function TeacherLogin() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
-  const [error, setError] = useState('')
+  const location = useLocation()
+  // 교사 화면에서 다시 로그인하라고 보낸 경우 안내 문구를 먼저 보여줌
+  const [error, setError] = useState(location.state?.notice || '')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 

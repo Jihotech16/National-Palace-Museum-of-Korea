@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { onAuthChange, logout } from '../../firebase/auth'
-import { getTeacherInfo, getStudentsProgress, deleteClassData } from '../../firebase/firestore'
+import { onAuthChange, logout, parseTeacherEmail } from '../../firebase/auth'
+import { getTeacherInfo, getStudentsProgress, deleteClassData, checkTeacherAccess } from '../../firebase/firestore'
 import { formatTeacherGroupLabel } from '../../utils/teacherGroupLabel'
 import ClassCodeCard from './ClassCodeCard'
 import './TeacherPage.css'
@@ -32,12 +32,27 @@ function TeacherPage() {
     loadTeacherData()
   }, [])
 
+  // 학교 비밀번호가 바뀌었거나 로그인이 끊긴 경우: 저장된 정보를 지우고 로그인 화면으로
+  const expireTeacherLogin = async () => {
+    localStorage.removeItem('teacherData')
+    localStorage.removeItem('teacherRemember')
+    await logout()
+    navigate('/teacher-login', {
+      replace: true,
+      state: { notice: '학교 비밀번호가 바뀌었거나 로그인이 끝났어요.\n학교 비밀번호로 다시 로그인해주세요.' }
+    })
+  }
+
   const loadTeacherData = async () => {
     try {
       // localStorage에서 교사 정보 가져오기
       const savedTeacherData = localStorage.getItem('teacherData')
       if (savedTeacherData) {
         const data = JSON.parse(savedTeacherData)
+        if (!(await checkTeacherAccess(data.schoolCode))) {
+          await expireTeacherLogin()
+          return
+        }
         setTeacherData(data)
         setSchoolInfo(formatTeacherGroupLabel(data))
         await loadStudentData(data.schoolCode, data.grade, data.classNum)
@@ -47,10 +62,14 @@ function TeacherPage() {
           if (user) {
             // 이메일에서 교사 정보 추출
             const email = user.email
-            if (email && email.includes('@teacher.local')) {
-              const parts = email.replace('@teacher.local', '').split('-')
+            if (parseTeacherEmail(email)) {
+              const parts = email.split('@')[0].split('-')
               if (parts.length === 3) {
                 const [schoolCode, grade, classNum] = parts
+                if (!(await checkTeacherAccess(schoolCode))) {
+                  await expireTeacherLogin()
+                  return
+                }
                 const teacherInfo = {
                   schoolCode,
                   grade: parseInt(grade),

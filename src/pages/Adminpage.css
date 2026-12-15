@@ -1127,3 +1127,14 @@
   background-color: var(--line-strong);
   border-radius: var(--radius-full);
 }
+
+/* 비밀번호 변경 안내 */
+.admin-modal-notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--danger, #b3261e);
+  background: var(--danger-soft, #fbeaea);
+  border-radius: 8px;
+}

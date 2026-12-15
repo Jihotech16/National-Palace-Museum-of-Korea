@@ -858,6 +858,10 @@ function Adminpage() {
                 <span className="material-symbols-outlined">lock</span>
                 비밀번호 변경
               </h3>
+              <p className="admin-modal-notice">
+                바꾸면 이 학교 선생님들은 모두 로그아웃되고, 새 비밀번호로 다시 로그인해야 합니다.
+                선생님들께 새 비밀번호를 꼭 알려주세요.
+              </p>
               <form className="admin-modal-form" onSubmit={handleUpdatePassword}>
                 <div className="admin-modal-field">
                   <label className="admin-modal-label">현재 비밀번호</label>

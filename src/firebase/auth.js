@@ -6,7 +6,7 @@ import {
   onAuthStateChanged
 } from 'firebase/auth'
 import { auth } from './config'
-import { registerTeacher, joinClassSession } from './firestore'
+import { registerTeacher, joinClassSession, getSchoolPasswordVersion } from './firestore'
 
 // 학생 입장 (수업 코드 + 번호)
 // 학생 계정을 만들지 않고 익명 로그인만 사용합니다. 이름·학교명 등 개인정보는 받지 않습니다.
@@ -60,9 +60,22 @@ export const logout = async () => {
 
 // ========== 교사 관련 함수 ==========
 
-// 교사 ID를 이메일 형식으로 변환 (예: SCHOOL-1-1 -> SCHOOL-1-1@teacher.local)
-const teacherIdToEmail = (schoolCode, grade, classNum) => {
-  return `${schoolCode}-${grade}-${classNum}@teacher.local`
+// 교사 계정 이메일: {학교코드}-{학년}-{반}@teacher.local
+// 학교 비밀번호를 바꾸면(passwordVersion 증가) @v{버전}.teacher.local 새 계정으로 로그인합니다.
+// Firebase 계정 비밀번호는 학교 비밀번호와 같아서, 비밀번호가 바뀌면 예전 계정으로는 들어올 수 없기 때문입니다.
+const teacherIdToEmail = (schoolCode, grade, classNum, passwordVersion = 0) => {
+  const domain = passwordVersion > 0 ? `v${passwordVersion}.teacher.local` : 'teacher.local'
+  return `${schoolCode}-${grade}-${classNum}@${domain}`
+}
+
+// 교사 계정 이메일에서 학교 코드·학년·반 읽기 (교사 이메일이 아니면 null)
+export const parseTeacherEmail = (email) => {
+  const match = /^([^@]+)@(?:v\d+\.)?teacher\.local$/.exec(String(email || ''))
+  if (!match) return null
+  const parts = match[1].split('-')
+  if (parts.length !== 3) return null
+  const [schoolCode, grade, classNum] = parts
+  return { schoolCode, grade: parseInt(grade), classNum: parseInt(classNum) }
 }
 
 // 교사 로그인 (학교 코드, 학년, 반, 비밀번호)
@@ -76,7 +89,8 @@ export const signInAsTeacher = async (schoolCode, grade, classNum, password) => 
     }
 
     // Firebase Auth로 먼저 로그인 시도
-    const email = teacherIdToEmail(schoolCode, grade, classNum)
+    const passwordVersion = await getSchoolPasswordVersion(schoolCode)
+    const email = teacherIdToEmail(schoolCode, grade, classNum, passwordVersion)
     
     let userCredential
     let createdNow = false

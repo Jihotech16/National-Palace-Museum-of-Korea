@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { logout, onAuthChange } from '../../firebase/auth'
+import { logout, onAuthChange, parseTeacherEmail } from '../../firebase/auth'
 import { getTeacherStudents, getStudentsProgress, getStudentProgressStatus, deleteClassData } from '../../firebase/firestore'
 import { EXHIBITION_HALL_ACTIVITIES } from '../../utils/activityOrder'
 import { formatTeacherGroupLabel } from '../../utils/teacherGroupLabel'
@@ -42,8 +42,8 @@ function TeacherDetail() {
           const email = user.email
           console.log('현재 인증된 사용자:', { email, uid: user.uid })
           
-          if (email && email.includes('@teacher.local')) {
-            const parts = email.replace('@teacher.local', '').split('-')
+          if (parseTeacherEmail(email)) {
+            const parts = email.split('@')[0].split('-')
             if (parts.length === 3) {
               const [schoolCode, grade, classNum] = parts
               const teacherInfo = {

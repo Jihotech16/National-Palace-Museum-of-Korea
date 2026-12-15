@@ -316,6 +316,7 @@
   color: var(--danger);
   background: var(--danger-soft);
   border-radius: var(--radius-sm);
+  white-space: pre-line;
 }
 
 /* 로그인 버튼 (폼 안에 있는 기본 버튼) */
