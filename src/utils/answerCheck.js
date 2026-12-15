@@ -52,7 +52,7 @@ export const ANSWERS = {
     queenPoliticsAnswer: '수렴청정' // 어린 국왕이 즉위할 경우 국정을 운영하는 제도
   },
   queenSymbol2: {
-    queenSymbol2Answer: ['친애', '해로'] // 적의에 새겨진 꿩과 오얏꽃 무늬가 상징하는 것
+    queenSymbol2Answer: ['친애', '해로'] // 적의에 짜인 꿩 무늬가 상징하는 것
   },
   queenHairpin: {
     queenHairpinAnswer: '난초' // 영친왕비 도금가란화잠에 새겨진 무늬
@@ -88,7 +88,7 @@ export const ANSWERS = {
     independenceAnswer: '독립신문' // 서재필이 창간한 한국 최초의 민간 신문
   },
   currency: {
-    currencyAnswer: '호조태환권' // 우리나라 최초의 지폐이자 화폐교환 증서
+    currencyAnswer: '호조태환권' // 1893년에 만든 최초의 지폐(실제 발행되지는 못함)
   },
   altar: {
     altarAnswer: '환구단' // 동지와 정월 첫 신일에 제사를 올렸던 제단
@@ -100,7 +100,7 @@ export const ANSWERS = {
     dondeokjeonAnswer: '돈덕전' // 고종이 외국 사신을 접견하거나 연회를 개최했던 서양식 건물
   },
   plumBlossom: {
-    plumBlossomAnswer: '오앗꽃' // 대한제국 시기 상징 문양으로 여권, 초청장 등에서 볼 수 있는 꽃
+    plumBlossomAnswer: '오얏꽃' // 대한제국 시기 상징 문양으로 여권, 초청장 등에서 볼 수 있는 꽃
   },
   hwajodo: {
     hwajodoAnswer: '다산' // 화조도가리개 제2폭의 산초열매가 뜻하는 것
@@ -109,7 +109,7 @@ export const ANSWERS = {
     peonyAnswer: '모란' // 궁궐의 장식그림으로 사용된 '꽃 중의 왕'이라 일컬어졌던 꽃
   },
   sealBook: {
-    sealBookAnswer: '보소당인존' // 현종이 역대 군왕 및 국내외 명사들의 인장을 모아 만든 책
+    sealBookAnswer: '보소당인존' // 헌종이 역대 군왕 및 국내외 명사들의 인장을 모아 만든 책
   },
   inkstone: {
     inkstoneAnswer: '징니석' // 평안북도 위원지방에서 나는 벼루를 만드는 돌
@@ -394,11 +394,9 @@ export const checkAnswer = (activityId, fieldName, userAnswer) => {
     }
   }
   
-  // 오앗꽃/오얏꽃 둘 다 인정 (특수 케이스)
+  // 오얏꽃은 흔한 오기(오앗꽃)와 다른 이름(이화, 자두꽃)도 인정 (특수 케이스)
   if (activityId === 'plumBlossom' && fieldName === 'plumBlossomAnswer') {
-    const normalizedPlum1 = '오앗꽃'.replace(/\s+/g, '').toLowerCase()
-    const normalizedPlum2 = '오얏꽃'.replace(/\s+/g, '').toLowerCase()
-    if (normalizedUserAnswer === normalizedPlum1 || normalizedUserAnswer === normalizedPlum2) {
+    if (['오얏꽃', '오앗꽃', '이화', '자두꽃'].includes(normalizedUserAnswer)) {
       return { correct: true }
     }
   }
