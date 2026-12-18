@@ -330,22 +330,59 @@ export const ANSWERS = {
   // 다른 활동지의 정답도 여기에 추가 가능
 }
 
+// 정답과 같은 뜻으로 인정하는 다른 답 (다른 이름, 흔한 표현, 흔한 오기)
+// 비교할 때 띄어쓰기는 무시하고, 영문은 대소문자를 구분하지 않습니다.
+export const ACCEPTED_ALTERNATIVES = {
+  sealKing: { kingAnswer: ['세종대왕'] },
+  ceiling: { ceilingUsage: ['천정'] },
+  dragon: { dragonAnswer: ['불'] },
+  queenHairpin: { queenHairpinAnswer: ['난초무늬', '난'] },
+  queenClothing: { queenClothingAnswer: ['빨간색', '붉은색', '빨강', '빨강색', '적색'] },
+  queenNorigae: { queenNorigaeAnswer: ['부부의 사랑', '영원한 사랑', '부부애'] },
+  altar: { altarAnswer: ['원구단'] },
+  plumBlossom: { plumBlossomAnswer: ['오앗꽃', '이화', '자두꽃'] },
+  peony: { peonyAnswer: ['목단'] },
+  seoulJoseon11: { seoulJoseon11Answer: ['투호놀이'] },
+  seoulJoseon18: { seoulJoseon18Answer: ['거북'] },
+  seoulEmpire07: { seoulEmpire07Answer: ['고종황제'] },
+  seoulColonial07: { seoulColonial07Answer: ['운전면허증'] },
+  seoulGrowth01: { seoulGrowth01Answer: ['광복'] },
+  seoulGrowth07: { seoulGrowth07Answer: ['빨래'] },
+  seoulGrowth12: { seoulGrowth12Answer: ['육상'] },
+  seoulGrowth15: { seoulGrowth15Answer: ['삐삐', '페이저'] }
+}
+
+// 여러 답을 적는 문제에서 같은 것으로 보는 표현 (입력한 답 → 정답)
+const MULTIPLE_ANSWER_SYNONYMS = {
+  nature: {
+    natures: { 산: '산봉우리', 봉우리: '산봉우리', 다섯봉우리: '산봉우리', 파도: '물', 폭포: '물', 물결: '물' }
+  }
+}
+
+const normalize = (text) => String(text ?? '').trim().replace(/\s+/g, '').toLowerCase()
+
+// 정답이 숫자인 문제는 '1897년', '9,000원', '343등'처럼 써도 숫자만 비교
+const isNumberAnswer = (answer) => /^\d+$/.test(answer)
+const digitsOnly = (text) => text.replace(/\D/g, '')
+
 // 여러 정답 체크 (순서 무관)
 export const checkMultipleAnswers = (activityId, fieldName, userAnswers) => {
   const correctAnswers = ANSWERS[activityId]?.[fieldName]
   if (!correctAnswers || !Array.isArray(correctAnswers)) {
     return { correct: true } // 정답이 정의되지 않은 경우 통과
   }
-  
-  // 사용자 답변 정규화 (대소문자, 공백 제거)
+
+  const synonyms = MULTIPLE_ANSWER_SYNONYMS[activityId]?.[fieldName] || {}
+
+  // 사용자 답변 정규화 (대소문자, 공백 제거, 같은 뜻 표현은 정답으로 바꿈)
   const normalizedUserAnswers = userAnswers
-    .map(answer => answer.replace(/\s+/g, '').toLowerCase())
+    .map(normalize)
     .filter(answer => answer.length > 0)
-  
+    .map(answer => synonyms[answer] || answer)
+
   // 정답 정규화
-  const normalizedCorrectAnswers = correctAnswers
-    .map(answer => answer.replace(/\s+/g, '').toLowerCase())
-  
+  const normalizedCorrectAnswers = correctAnswers.map(normalize)
+
   // 모든 정답이 입력되었는지 확인
   if (normalizedUserAnswers.length !== normalizedCorrectAnswers.length) {
     return {
@@ -353,22 +390,19 @@ export const checkMultipleAnswers = (activityId, fieldName, userAnswers) => {
       message: `${normalizedCorrectAnswers.length}가지 답을 모두 입력해주세요.`
     }
   }
-  
+
   // 각 정답이 포함되어 있는지 확인 (순서 무관)
-  const missingAnswers = []
-  normalizedCorrectAnswers.forEach(correctAnswer => {
-    if (!normalizedUserAnswers.includes(correctAnswer)) {
-      missingAnswers.push(correctAnswer)
-    }
-  })
-  
+  const missingAnswers = normalizedCorrectAnswers.filter(
+    correctAnswer => !normalizedUserAnswers.includes(correctAnswer)
+  )
+
   if (missingAnswers.length > 0) {
     return {
       correct: false,
       message: `정답이 아닙니다. 다시 확인해보세요.`
     }
   }
-  
+
   return { correct: true }
 }
 
@@ -376,46 +410,37 @@ export const checkMultipleAnswers = (activityId, fieldName, userAnswers) => {
 export const checkAnswer = (activityId, fieldName, userAnswer) => {
   const answer = ANSWERS[activityId]?.[fieldName]
   if (!answer) {
-    return { 
-      correct: false, 
-      message: '정답이 정의되지 않았습니다.' 
+    return {
+      correct: false,
+      message: '정답이 정의되지 않았습니다.'
     }
   }
-  
-  // 공백 제거 및 정규화 (앞뒤 공백 제거, 중간 공백은 제거)
-  const normalizedAnswer = answer.trim().replace(/\s+/g, '').toLowerCase()
-  const normalizedUserAnswer = userAnswer.trim().replace(/\s+/g, '').toLowerCase()
-  
+
+  const normalizedAnswer = normalize(answer)
+  const normalizedUserAnswer = normalize(userAnswer)
+
   // 빈 답변 체크
-  if (!normalizedUserAnswer || normalizedUserAnswer.length === 0) {
+  if (!normalizedUserAnswer) {
     return {
       correct: false,
       message: '답을 입력해주세요.'
     }
   }
-  
-  // 오얏꽃은 흔한 오기(오앗꽃)와 다른 이름(이화, 자두꽃)도 인정 (특수 케이스)
-  if (activityId === 'plumBlossom' && fieldName === 'plumBlossomAnswer') {
-    if (['오얏꽃', '오앗꽃', '이화', '자두꽃'].includes(normalizedUserAnswer)) {
-      return { correct: true }
-    }
-  }
 
-  // 4대 국왕은 학생들이 흔히 쓰는 '세종대왕'도 인정
-  if (activityId === 'sealKing' && fieldName === 'kingAnswer') {
-    if (['세종', '세종대왕'].includes(normalizedUserAnswer)) {
-      return { correct: true }
-    }
-  }
-  
-  // 정확한 철자 비교 (공백 제거 후)
-  if (normalizedUserAnswer === normalizedAnswer) {
+  const acceptedAnswers = [
+    normalizedAnswer,
+    ...(ACCEPTED_ALTERNATIVES[activityId]?.[fieldName] || []).map(normalize)
+  ]
+
+  const isCorrect = isNumberAnswer(normalizedAnswer)
+    ? digitsOnly(normalizedUserAnswer) === normalizedAnswer
+    : acceptedAnswers.includes(normalizedUserAnswer)
+
+  if (isCorrect) {
     return { correct: true }
-  } else {
-    return { 
-      correct: false, 
-      message: `정답이 아닙니다. 다시 확인해보세요.` 
-    }
+  }
+  return {
+    correct: false,
+    message: `정답이 아닙니다. 다시 확인해보세요.`
   }
 }
-
