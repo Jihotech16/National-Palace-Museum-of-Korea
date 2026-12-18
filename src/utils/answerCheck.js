@@ -400,6 +400,13 @@ export const checkAnswer = (activityId, fieldName, userAnswer) => {
       return { correct: true }
     }
   }
+
+  // 4대 국왕은 학생들이 흔히 쓰는 '세종대왕'도 인정
+  if (activityId === 'sealKing' && fieldName === 'kingAnswer') {
+    if (['세종', '세종대왕'].includes(normalizedUserAnswer)) {
+      return { correct: true }
+    }
+  }
   
   // 정확한 철자 비교 (공백 제거 후)
   if (normalizedUserAnswer === normalizedAnswer) {
