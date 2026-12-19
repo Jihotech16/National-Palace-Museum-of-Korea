@@ -510,7 +510,7 @@ function TeacherQuestionManagement() {
             </div>
             
             <div className="teacher-sidebar-section">
-              <h3 className="teacher-sidebar-section-title">설정</h3>
+              <h3 className="teacher-sidebar-section-title">활동 관리</h3>
               <button 
                 className="teacher-sidebar-item"
                 onClick={() => {

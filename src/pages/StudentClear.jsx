@@ -191,7 +191,7 @@ function StudentClear({ user }) {
   }
 
   const handleShare = () => {
-    // 공유 기능 (추후 구현)
+    // 공유: 지원 기기는 공유 창, 아니면 주소를 클립보드에 복사
     const museumName = activeTab === 'palace' ? '국립고궁박물관' : '서울역사박물관'
     const title = getCertificateTitle(activeTab)
     if (navigator.share) {
