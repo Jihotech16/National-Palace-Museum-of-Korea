@@ -637,12 +637,11 @@ function Adminpage() {
                         </button>
                       </div>
                       <div className="admin-detail-password-display">
-                        <span className="admin-detail-password-dots">••••••</span>
-                        <span className="material-symbols-outlined">visibility_off</span>
+                        <span className="admin-detail-password-hidden">보안을 위해 비밀번호는 볼 수 없어요</span>
                       </div>
                       <p className="admin-detail-password-info">
                         <span className="material-symbols-outlined">info</span>
-                        선생님이 학교 코드로 로그인할 때 쓰는 비밀번호입니다 (6자 이상).
+                        <span>선생님이 학교 코드로 로그인할 때 쓰는 비밀번호예요 (6자 이상). 잊어버렸으면 <b>변경하기</b>로 새로 정하고 선생님들께 알려 주세요.</span>
                       </p>
                     </div>
                   </div>

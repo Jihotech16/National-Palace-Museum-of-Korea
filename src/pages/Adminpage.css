@@ -713,16 +713,9 @@
   border-radius: var(--radius);
 }
 
-.admin-detail-password-dots {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 18px;
-  letter-spacing: 0.3em;
+.admin-detail-password-hidden {
+  font-size: 14px;
   color: var(--ink-2);
-}
-
-.admin-detail-password-display .material-symbols-outlined {
-  font-size: 18px;
-  color: var(--ink-3);
 }
 
 .admin-detail-password-info {
