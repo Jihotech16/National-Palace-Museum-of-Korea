@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>박물관 미션 클리어 선생님 사용 가이드</title>
+<meta name="claude:search" content="박물관 현장학습 앱을 처음 쓰는 선생님을 위한 사용 설명서입니다. 로그인, 수업 코드 만들기, 학생 입장 안내, 진도 확인, 공지 보내기, 현장에 없는 유물 정답 처리, 활동 종료까지 순서대로 실제 화면 캡처와 함께 설명합니다. 휴대폰 화면 그림 옆에 단계별 설명이 붙은 매뉴얼 형식입니다.">
+<meta name="description" content="박물관 미션 클리어 앱을 처음 쓰는 선생님을 위한 화면별 사용 가이드. 로그인, 수업 코드, 학생 입장, 진도 확인, 공지, 정답 처리, 활동 종료까지.">
+<link rel="canonical" href="https://zstudio.kr/museum/teacher-guide/">
+<meta property="og:title" content="박물관 미션 클리어 선생님 사용 가이드">
+<meta property="og:description" content="로그인부터 활동 종료까지, 실제 화면으로 보는 선생님 사용 가이드">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--soft:light-dark(#f6f1ec,#221a17);--ink:light-dark(#1d1714,#f3ece6);--mute:light-dark(#6b5f58,#b9aca4);--red:#a8322a;--red2:light-dark(#a8322a,#e2675c);--line:light-dark(#e6dcd3,#3a2e29);--green:light-dark(#2f5d4b,#7fc3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+img{display:block;max-width:100%}
+a{color:var(--red2)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header{background:var(--red);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-top:56px;padding-bottom:0}
+header p{margin:0}
+.topbar{background:#8f2a23;color:#fff;font-size:14px}.topbar .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:10px;padding-bottom:10px}.topbar a{color:#fff;text-decoration:none;opacity:.9}.topbar a:hover,.topbar a:focus-visible{opacity:1;text-decoration:underline}
+.kicker{font-size:15px;opacity:.85;margin-bottom:12px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.12;margin:0 0 18px;font-weight:800;letter-spacing:-.02em}
+.lead{font-size:18px;opacity:.95;max-width:34em}
+.site{margin-top:26px;display:inline-flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:rgba(0,0,0,.18);padding:12px 16px;border-radius:12px;font-size:15px}
+.site b{font-size:17px;letter-spacing:.01em;overflow-wrap:anywhere}
+.hero-phone{align-self:end;justify-self:center;width:min(300px,100%);border-radius:30px 30px 0 0;overflow:hidden;border:8px solid #1d1714;border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.25);aspect-ratio:390/600}
+.hero-phone img{width:100%}
+.flow{background:var(--soft);border-bottom:1px solid var(--line)}
+.flow ol{list-style:none;margin:0;padding:22px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;counter-reset:s}
+.flow li{counter-increment:s;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 46px;position:relative;font-size:15px;line-height:1.35}
+.flow li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.flow a{color:inherit;text-decoration:none;font-weight:600}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:6px;padding:10px 20px;max-width:1140px;margin:0 auto;overflow-x:auto}
+nav.toc a{flex:none;padding:7px 12px;border-radius:999px;font-size:14px;color:var(--ink);text-decoration:none;background:var(--soft)}
+nav.toc a:focus-visible,nav.toc a:hover{background:var(--red);color:#fff}
+@media(max-width:900px){nav.toc{position:static}}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+section:nth-of-type(even){background:var(--soft)}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.2;margin:0 0 8px;letter-spacing:-.015em}
+h2 small{display:block;font-size:15px;color:var(--red2);font-weight:700;letter-spacing:0;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 28px;max-width:44em}
+.step{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:36px;align-items:start;margin-top:36px}
+.step+.step{padding-top:36px;border-top:1px dashed var(--line)}
+.phone{border-radius:26px;overflow:hidden;border:7px solid #1d1714;background:#1d1714;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:24px}
+.phones figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+h3{font-size:21px;margin:0 0 12px;line-height:1.3}
+ul,ol.do{padding-left:1.2em;margin:0 0 14px}
+li{margin:5px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--red);color:#fff;vertical-align:2px;margin-right:4px}
+.note{border-left:4px solid var(--red);background:var(--bg);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0 0;font-size:15.5px}
+section:nth-of-type(odd) .note{background:var(--soft)}
+.note.ok{border-color:var(--green)}
+.note b{color:var(--red2)}
+.note.ok b{color:var(--green)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:8px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.faq div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.faq h3{font-size:18px;margin-bottom:6px}
+.faq p{margin:0;color:var(--mute)}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.flow ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr);padding-top:36px}.hero-phone{width:min(240px,70%)}.step{grid-template-columns:minmax(0,1fr);gap:20px}.step .phone{max-width:280px;margin:0 auto}.faq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.flow ol{grid-template-columns:repeat(2,minmax(0,1fr))}body{font-size:16px}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:13px}}
+@media print{nav.toc{display:none}section{break-inside:avoid-page}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap"><a href="https://zstudio.kr/museum/">← 박물관 미션 클리어 앱 소개</a><a href="https://zstudio.kr/museum/support.html">이용 안내</a><a href="https://zstudio.kr/museum/privacy.html">개인정보</a><a href="https://jihotech16.tistory.com/20" target="_blank" rel="noopener">블로그 후기 보기 ↗</a></div></div>
+<header>
+  <div class="wrap">
+    <div style="padding-bottom:48px">
+      <p class="kicker">국립고궁박물관 · 서울역사박물관 현장학습 앱</p>
+      <h1>박물관 미션 클리어<br>선생님 사용 가이드</h1>
+      <p class="lead">로그인해서 <b>수업 코드</b>를 만들고, 학생에게 <b>코드와 번호</b>만 알려주면 수업 준비가 끝나요. 학생 이름 같은 개인정보는 받지 않아요.</p>
+      <p class="site"><span>접속 주소</span><b>nationalpalacemuseum-3eca0.web.app</b></p>
+    </div>
+    <div class="hero-phone"><img src="img/t02-dashboard.webp" alt="선생님 대시보드 화면. 맨 위에 수업 코드 DEMO23이 크게 보인다"></div>
+  </div>
+</header>
+
+<div class="flow">
+  <div class="wrap">
+    <ol>
+      <li><a href="#login">선생님 로그인</a></li>
+      <li><a href="#code">수업 코드 알려주기</a></li>
+      <li><a href="#student">학생 입장</a></li>
+      <li><a href="#progress">진행 상황 보기</a></li>
+      <li><a href="#notice">공지 보내기</a></li>
+      <li><a href="#end">활동 종료</a></li>
+    </ol>
+  </div>
+</div>
+
+<nav class="toc" aria-label="목차"><div class="scroll">
+  <a href="#login">로그인</a><a href="#code">수업 코드</a><a href="#student">학생 입장</a><a href="#progress">진행 상황</a><a href="#notice">공지</a><a href="#missing">없는 유물 정답 처리</a><a href="#answer">정답 입력 규칙</a><a href="#end">활동 종료</a><a href="#faq">자주 묻는 질문</a>
+</div></nav>
+
+<main>
+
+<section id="login"><div class="wrap">
+  <h2><small>1단계 · 수업 전</small>학교 코드와 학교 비밀번호로 로그인해요</h2>
+  <p class="sub">첫 화면 아래의 <b>교사 / 관리자 로그인</b>을 누르세요. 따로 가입할 필요 없이, 처음 로그인하면 그 반의 선생님 계정이 자동으로 만들어져요.</p>
+  <div class="step">
+    <div class="phone"><img src="img/t01-login.webp" alt="선생님 로그인 화면. 학교 코드, 학급/동아리 선택, 학년, 반, 비밀번호 입력칸이 있다"></div>
+    <div>
+      <h3>입력할 것</h3>
+      <table class="stack">
+        <thead><tr><th>칸</th><th>입력 내용</th></tr></thead>
+        <tbody>
+          <tr><td>학교 코드</td><td>학교에서 안내받은 영문 코드</td></tr>
+          <tr><td>학급 / 동아리</td><td>담임 반이면 <b>학급</b>, 동아리 활동이면 <b>동아리</b>를 고르세요</td></tr>
+          <tr><td>학년 · 반</td><td>우리 반 학년과 반 숫자 (동아리는 동아리 번호)</td></tr>
+          <tr><td>비밀번호</td><td>학교에서 안내받은 <b>학교 비밀번호</b></td></tr>
+        </tbody>
+      </table>
+      <p class="note"><b>학년·반을 정확히 입력하세요.</b> 같은 학교 비밀번호를 써도 학년·반마다 서로 다른 반으로 관리돼요. 다른 반 숫자로 들어가면 우리 반 학생이 보이지 않아요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="code"><div class="wrap">
+  <h2><small>2단계 · 수업 시작</small>대시보드 맨 위의 수업 코드를 학생에게 알려주세요</h2>
+  <p class="sub">로그인하면 바로 보이는 6자리 코드가 우리 반 입장 코드예요. 칠판에 적거나 단체 대화방에 보내 주세요.</p>
+  <div class="step">
+    <div class="phone"><img src="img/t02-dashboard.webp" alt="대시보드의 수업 코드 카드. 코드, 입장 가능 날짜, 새 코드와 입장 닫기 버튼"></div>
+    <div>
+      <h3>수업 코드 카드의 버튼</h3>
+      <ul>
+        <li><span class="tag">복사</span> 코드 오른쪽 아이콘을 누르면 코드가 복사돼요. 메신저에 바로 붙여 넣으세요.</li>
+        <li><span class="tag">새 코드</span> 코드를 새로 만들어요. <b>이전 코드는 바로 닫혀서</b> 더 이상 입장할 수 없어요. 이미 들어온 학생의 기록은 그대로예요.</li>
+        <li><span class="tag">입장 닫기</span> 학생이 모두 들어온 뒤 누르면, 다른 사람이 코드로 들어올 수 없어요.</li>
+      </ul>
+      <p class="note">수업 코드는 만든 날부터 <b>7일 동안</b> 쓸 수 있어요. 기간이 지나면 <b>새 코드</b>를 눌러 다시 만드세요. 코드에는 헷갈리는 글자(0과 O, 1과 I·L)가 들어가지 않아요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="student"><div class="wrap">
+  <h2><small>3단계 · 학생 안내</small>학생은 코드와 번호만 넣으면 들어와요</h2>
+  <p class="sub">학생에게 이렇게 안내하세요: “접속 주소로 들어가서 <b>탐험 시작하기</b> → <b>수업 코드</b>와 <b>내 번호</b>를 넣고 <b>입장하기</b>.”</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/s01-home.webp" alt="학생 첫 화면. 탐험 시작하기 버튼"></div><figcaption>① 탐험 시작하기</figcaption></figure>
+    <figure><div class="phone"><img src="img/s02-login.webp" alt="학생 입장 화면. 수업 코드와 번호 입력칸"></div><figcaption>② 수업 코드 + 번호 입력</figcaption></figure>
+    <figure><div class="phone"><img src="img/s03-museum.webp" alt="박물관 선택 화면. 위에 학교·학년·반·번호가 표시된다"></div><figcaption>③ 박물관 고르기</figcaption></figure>
+    <figure><div class="phone"><img src="img/s05-halls.webp" alt="전시관 목록 화면"></div><figcaption>④ 전시관 고르기</figcaption></figure>
+    <figure><div class="phone"><img src="img/s06-question.webp" alt="문제 화면. 유물 사진과 질문, 정답 입력칸"></div><figcaption>⑤ 유물 찾고 정답 입력</figcaption></figure>
+    <figure><div class="phone"><img src="img/s07-correct.webp" alt="정답 화면. 정답 설명과 진행도"></div><figcaption>⑥ 정답이면 해설이 나와요</figcaption></figure>
+  </div>
+  <p class="note ok"><b>입장 후 화면 위쪽</b>에 “○○학교 ○학년 ○반 ○번”이 보여요. 번호를 잘못 넣었다면 오른쪽 위 로그아웃 버튼을 누르고 다시 입장하면 돼요.</p>
+  <p class="note ok"><b>기기를 바꿔도 이어서 할 수 있어요.</b> 같은 수업 코드와 같은 번호로 들어오면 푼 문제가 그대로 남아 있어요. 그래서 <b>두 학생이 같은 번호를 쓰지 않도록</b> 꼭 출석 번호를 쓰게 해 주세요.</p>
+</div></section>
+
+<section id="progress"><div class="wrap">
+  <h2><small>4단계 · 활동 중</small>우리 반 진행 상황을 실시간으로 봐요</h2>
+  <p class="sub">아래 메뉴의 <b>진도 관리</b>와 <b>학생 관리</b>에서 볼 수 있어요. 학생이 문제를 풀면 바로 반영돼요.</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/t03-class.webp" alt="진도 현황 화면. 반 평균 달성률과 박물관별 완료 현황"></div><figcaption>진도 관리 — 반 평균, 박물관별 완료 현황</figcaption></figure>
+    <figure><div class="phone"><img src="img/t04-students.webp" alt="학습 현황 화면. 번호별 진도율 원형 그래프"></div><figcaption>학생 관리 — 번호별 진도율</figcaption></figure>
+  </div>
+  <ul style="margin-top:22px">
+    <li><b>학생 관리</b>에서는 번호순, 박물관별, <b>진도율 낮은순</b>으로 정렬할 수 있어요. 진도가 늦은 학생을 먼저 찾을 때 쓰세요.</li>
+    <li>대시보드에서도 참여 학생 수, 평균 진행률, 모두 탐험한 학생 수를 한눈에 볼 수 있어요.</li>
+  </ul>
+</div></section>
+
+<section id="notice"><div class="wrap">
+  <h2><small>5단계 · 활동 중</small>반 전체에 공지를 보내요</h2>
+  <p class="sub">모이는 시간·장소, 힌트 같은 안내를 학생 휴대폰으로 한 번에 보낼 수 있어요. 학생은 읽기만 하고 답장은 할 수 없어요.</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/t05-compose.webp" alt="공지 보내기 화면. 받는 사람은 반 전체, 제목과 내용 입력칸"></div><figcaption>① 제목·내용 쓰고 공지 보내기</figcaption></figure>
+    <figure><div class="phone"><img src="img/t06-messages.webp" alt="보낸 공지 목록. 공지마다 읽은 학생 수가 표시된다"></div><figcaption>② 보낸 공지 — 읽은 학생 수 확인</figcaption></figure>
+    <figure><div class="phone"><img src="img/s08-messages.webp" alt="학생의 수신 메시지함. 안 읽은 공지 앞에 빨간 점"></div><figcaption>③ 학생 화면 — 안 읽은 공지에 빨간 점</figcaption></figure>
+  </div>
+  <ol class="do" style="margin-top:22px">
+    <li>선생님 화면 오른쪽 위 <b>편지 아이콘</b>을 누르고, 보낸 공지 화면 오른쪽 아래의 <b>연필 버튼</b>을 누르세요.</li>
+    <li>제목과 내용(500자까지)을 쓰고 <b>공지 보내기</b>를 누르면 반 전체에게 바로 가요.</li>
+    <li>학생 화면에서는 오른쪽 위 편지 아이콘에 빨간 점이 생기고, 공지를 열면 사라져요.</li>
+  </ol>
+  <p class="note">공지는 <b>30일 뒤 자동으로 지워져요.</b> 학생이 앱을 열어야 보이므로, 꼭 전해야 하는 내용은 말로도 함께 안내해 주세요.</p>
+</div></section>
+
+<section id="missing"><div class="wrap">
+  <h2><small>필요할 때</small>현장에 없는 유물은 ‘모두 정답 처리’를 눌러요</h2>
+  <p class="sub">전시 교체나 보존 처리로 유물이 빠져 있으면 학생이 문제를 풀 수 없어요. 그 문제를 반 전체 정답으로 처리하면 학생은 해설을 보고 바로 다음으로 넘어가요.</p>
+  <div class="step">
+    <div class="phone"><img src="img/t07-questions.webp" alt="문제 및 정답 관리 화면. 문제의 정답과, 우리 반 모두 정답 처리 · 우리 학교 전체 정답 처리 버튼"></div>
+    <div>
+      <h3>하는 방법</h3>
+      <ol class="do">
+        <li>아래 메뉴 <b>문제 보기</b>(또는 대시보드의 <b>문제 및 정답 관리</b>)를 누르세요.</li>
+        <li>박물관 → 전시관을 고르고, 해당 문제를 눌러 펼치세요. 문제의 <b>정답</b>도 여기서 미리 볼 수 있어요.</li>
+        <li><b>우리 반 모두 정답 처리</b>를 누르세요. 같은 학교의 다른 반도 같은 날 간다면 <b>우리 학교 전체 정답 처리</b>를 누르면 돼요.</li>
+      </ol>
+      <p class="note ok"><b>잘못 눌렀다면</b> 같은 자리에 생기는 <b>정답 처리 취소</b> 버튼으로 되돌릴 수 있어요. 정답 처리한 문제는 학생 진행률에도 완료로 계산돼요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="answer"><div class="wrap">
+  <h2><small>학생이 물어보면</small>정답은 이렇게 입력하면 돼요</h2>
+  <p class="sub">학생이 “맞는데 틀렸대요”라고 할 때 확인해 주세요. 정답은 <b>문제 보기</b> 화면에서 미리 볼 수 있어요.</p>
+  <table class="stack">
+    <thead><tr><th>규칙</th><th>예시</th></tr></thead>
+    <tbody>
+      <tr><td>띄어쓰기는 상관없어요</td><td>“세종 대왕”도 “세종대왕”과 같아요</td></tr>
+      <tr><td>숫자 문제는 단위·쉼표를 붙여도 돼요</td><td>1897년, 343등, 70세, 9,000원 모두 정답</td></tr>
+      <tr><td>자주 쓰는 다른 이름도 인정해요</td><td>세종대왕, 빨간색(홍색), 거북(거북이), 광복(해방), 삐삐(무선호출기), 원구단(환구단) 등</td></tr>
+      <tr><td>그 밖에는 글자가 정확해야 해요</td><td>맞춤법이 다르면 오답이에요. 전시 설명판의 이름 그대로 쓰도록 안내해 주세요.</td></tr>
+    </tbody>
+  </table>
+  <p class="note">오답이면 “다시 생각해보세요”가 잠깐 뜨고 몇 번이든 다시 입력할 수 있어요. 학생이 다 풀면 아래 메뉴의 <b>수료증 확인</b>에서 박물관별 수료증을 볼 수 있어요.</p>
+</div></section>
+
+<section id="end"><div class="wrap">
+  <h2><small>6단계 · 현장학습이 끝나면</small>활동 종료로 우리 반 기록을 지워요</h2>
+  <p class="sub">현장학습이 모두 끝난 뒤에 누르세요. <b>되돌릴 수 없어요.</b></p>
+  <div class="step">
+    <div class="phone"><img src="img/t08-end.webp" alt="활동 종료 창. 학교 코드와 비밀번호를 다시 입력하고 확인을 누른다"></div>
+    <div>
+      <ol class="do">
+        <li>아래 메뉴의 <b>활동 종료</b>를 누르세요.</li>
+        <li>학교 코드와 학교 비밀번호를 한 번 더 입력하고 <b>확인</b>을 누르세요.</li>
+        <li>“활동을 종료하시겠습니까?”에서 한 번 더 확인하면 끝나요.</li>
+      </ol>
+      <h3 style="margin-top:22px">지워지는 것과 남는 것</h3>
+      <table class="stack">
+        <thead><tr><th>구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>지워져요</td><td>우리 반 학생 기록(푼 문제), 수업 코드, 보낸 공지</td></tr>
+          <tr><td>그대로예요</td><td>다른 반의 기록, 학교 정보, 선생님 계정</td></tr>
+        </tbody>
+      </table>
+      <p class="note ok">깜빡하고 누르지 않아도 괜찮아요. 학생 기록과 공지는 <b>30일 뒤 자동으로</b> 지워져요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>자주 묻는 질문</h2>
+  <div class="faq">
+    <div><h3>학생이 “사용할 수 없는 수업 코드”라고 해요</h3><p>코드를 잘못 넣었거나, 7일이 지났거나, 입장 닫기를 눌렀거나, 새 코드를 만든 경우예요. 대시보드의 코드를 다시 확인하고, 필요하면 새 코드를 만들어 알려주세요.</p></div>
+    <div><h3>학생이 휴대폰을 바꿨어요</h3><p>새 기기에서 같은 수업 코드와 같은 번호로 들어오면 푼 문제가 그대로 이어져요. 단, 지금 열려 있는 코드여야 해요.</p></div>
+    <div><h3>번호를 잘못 넣고 들어왔어요</h3><p>학생 화면 오른쪽 위 로그아웃을 누르고 맞는 번호로 다시 입장하면 돼요. 잘못 들어간 번호는 진도 0%로 목록에 남을 수 있어요.</p></div>
+    <div><h3>학생 이름이나 연락처가 필요한가요?</h3><p>아니요. 학교·학년·반·번호만 저장하고 이름 같은 개인정보는 받지 않아요. 기록은 30일 뒤 자동으로 지워져요.</p></div>
+    <div><h3>두 박물관을 같이 쓸 수 있나요?</h3><p>네. 학생이 박물관 선택 화면에서 국립고궁박물관과 서울역사박물관 중 오늘 가는 곳을 고르면 돼요. 이용 기간은 학교별로 정해져 있어요.</p></div>
+    <div><h3>문제가 이상하거나 사진이 안 나와요</h3><p>문제 보기에서 내용을 확인하고, 현장에 유물이 없으면 ‘모두 정답 처리’를 쓰세요. 그 밖의 오류는 jihodev16@gmail.com으로 문제 번호와 화면을 함께 보내 주세요.</p></div>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">화면 그림은 테스트용 학교(테스트초등학교 3학년 1반)로 찍은 예시예요. 실제 화면에서는 우리 학교와 우리 반 정보가 보여요.<br>현장학습에서 써 본 이야기는 <a href="https://jihotech16.tistory.com/20" target="_blank" rel="noopener">블로그 후기</a>에서 볼 수 있어요.</div></footer>
+
+</body>
+</html>
