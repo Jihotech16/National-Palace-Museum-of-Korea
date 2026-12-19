@@ -371,3 +371,102 @@
 .teacher-detail-fab-btn .material-symbols-outlined {
   font-size: 20px;
 }
+
+/* 우리 반 순위 (선생님 화면 전용) */
+.teacher-detail-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.teacher-detail-rank-note,
+.teacher-detail-rank-rest,
+.teacher-detail-rank-empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.teacher-detail-rank-empty {
+  padding: 24px 0;
+  text-align: center;
+}
+
+.teacher-detail-rank-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.teacher-detail-rank-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.teacher-detail-rank-place {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--paper-sunken);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.teacher-detail-rank-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.teacher-detail-rank-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.teacher-detail-rank-sub,
+.teacher-detail-rank-time {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.teacher-detail-rank-time {
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.teacher-detail-rank-top {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.teacher-detail-rank-top-1 .teacher-detail-rank-place {
+  background: var(--gold);
+  color: var(--ink-inverse);
+}
+
+.teacher-detail-rank-top-2 .teacher-detail-rank-place,
+.teacher-detail-rank-top-3 .teacher-detail-rank-place {
+  background: var(--surface);
+  color: var(--gold);
+  border: 1.5px solid var(--gold);
+}

@@ -16,7 +16,7 @@ function TeacherDetail() {
   const [totalStudents, setTotalStudents] = useState(0)
   const [averageProgress, setAverageProgress] = useState(0)
   const [students, setStudents] = useState([])
-  const [sortOrder, setSortOrder] = useState('number') // 'number', 'low', 'completed', 'inProgress'
+  const [sortOrder, setSortOrder] = useState('number') // 'number', 'low', 'completed', 'rank'
   const [filter, setFilter] = useState('all') // 'all', 'low', 'completed', 'inProgress'
   const [selectedMuseum, setSelectedMuseum] = useState('all') // 'all', 'palace', 'seoul'
   const [showEndActivityModal, setShowEndActivityModal] = useState(false)
@@ -254,6 +254,13 @@ function TeacherDetail() {
 
   const handleFilter = (filterType) => {
     setFilter(filterType)
+    if (sortOrder === 'rank') setSortOrder('number')
+  }
+
+  // 순위 보기: 필터를 풀고 반 전체 순위를 보여 줌
+  const handleRank = () => {
+    setFilter('all')
+    setSortOrder(sortOrder === 'rank' ? 'number' : 'rank')
   }
 
   // 반 전체 공지 작성 화면으로 이동
@@ -313,6 +320,30 @@ function TeacherDetail() {
   }
 
   const filteredStudents = getFilteredAndSortedStudents()
+
+  // 우리 반 순위: 푼 문제 수가 많은 순, 같으면 마지막 문제를 먼저 푼 학생이 위
+  // 아직 한 문제도 안 푼 학생은 순위 없이 맨 아래에 둠
+  const getRankedStudents = () => {
+    const toMillis = (t) => t?.toMillis?.() || Number.MAX_SAFE_INTEGER
+    const ranked = filteredStudents
+      .filter((s) => (s.displayCompleted || 0) > 0)
+      .sort((a, b) =>
+        (b.displayCompleted || 0) - (a.displayCompleted || 0) ||
+        toMillis(a.lastActivityAt) - toMillis(b.lastActivityAt) ||
+        a.number - b.number
+      )
+      .map((s, i) => ({ ...s, rank: i + 1 }))
+    const notStarted = filteredStudents
+      .filter((s) => !(s.displayCompleted > 0))
+      .sort((a, b) => a.number - b.number)
+    return { ranked, notStarted }
+  }
+
+  const formatTime = (t) => {
+    const ms = t?.toMillis?.()
+    if (!ms) return ''
+    return new Date(ms).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })
+  }
   
   // 박물관별로 completedCount와 inProgressCount 계산
   const getCompletedCount = () => {
@@ -453,6 +484,14 @@ function TeacherDetail() {
                   </>
                 )}
                 <button
+                  className={`teacher-detail-filter-btn ${sortOrder === 'rank' ? 'teacher-detail-filter-btn-active' : ''}`}
+                  onClick={handleRank}
+                  type="button"
+                >
+                  <span className="material-symbols-outlined">trophy</span>
+                  순위
+                </button>
+                <button
                   className={`teacher-detail-filter-btn ${filter === 'low' ? 'teacher-detail-filter-btn-active' : ''}`}
                   onClick={() => handleFilter('low')}
                   type="button"
@@ -480,6 +519,40 @@ function TeacherDetail() {
             </section>
 
             <main className="teacher-detail-main">
+              {sortOrder === 'rank' ? (() => {
+                const { ranked, notStarted } = getRankedStudents()
+                return (
+                  <div className="teacher-detail-rank">
+                    <p className="teacher-detail-rank-note">
+                      푼 문제 수가 많은 순이에요. 같으면 먼저 푼 학생이 위예요. 오른쪽은 마지막으로 문제를 푼 시각이고, 순위는 선생님 화면에만 보여요.
+                    </p>
+                    {ranked.length === 0 && (
+                      <p className="teacher-detail-rank-empty">아직 문제를 푼 학생이 없어요.</p>
+                    )}
+                    <ol className="teacher-detail-rank-list">
+                      {ranked.map((s) => (
+                        <li
+                          key={s.studentId}
+                          className={`teacher-detail-rank-row ${s.rank <= 3 ? `teacher-detail-rank-top teacher-detail-rank-top-${s.rank}` : ''}`}
+                        >
+                          <span className="teacher-detail-rank-place">{s.rank}</span>
+                          <span className="teacher-detail-rank-name">{s.number}번</span>
+                          <span className="teacher-detail-rank-score">
+                            {s.displayCompleted}문제
+                            <span className="teacher-detail-rank-sub">{s.displayProgress}%</span>
+                          </span>
+                          <span className="teacher-detail-rank-time">{formatTime(s.lastActivityAt)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    {notStarted.length > 0 && (
+                      <p className="teacher-detail-rank-rest">
+                        아직 시작 전: {notStarted.map((s) => `${s.number}번`).join(', ')}
+                      </p>
+                    )}
+                  </div>
+                )
+              })() : (
               <div className="teacher-detail-grid">
                 {filteredStudents.map((student) => {
                   const progress = student.displayProgress || 0
@@ -524,6 +597,7 @@ function TeacherDetail() {
                   )
                 })}
               </div>
+              )}
             </main>
             </div>
           )}
