@@ -586,18 +586,6 @@ function TeacherPage() {
               className="teacher-sidebar-item"
               onClick={() => {
                 handleCloseSidebar()
-                // 설정 기능 (추후 구현)
-                console.log('설정')
-              }}
-              type="button"
-            >
-              <span className="material-symbols-outlined">settings</span>
-              <span className="teacher-sidebar-item-label">설정</span>
-            </button>
-            <button 
-              className="teacher-sidebar-item"
-              onClick={() => {
-                handleCloseSidebar()
                 handleEndActivity()
               }}
               type="button"

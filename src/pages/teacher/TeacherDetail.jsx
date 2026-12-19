@@ -256,14 +256,9 @@ function TeacherDetail() {
     setFilter(filterType)
   }
 
+  // 반 전체 공지 작성 화면으로 이동
   const handleSendMessage = () => {
-    // 전체 메시지 보내기 (추후 구현)
-    console.log('전체 메시지 보내기')
-  }
-
-  const handleStudentClick = (student) => {
-    // 학생 상세 정보 (추후 구현)
-    console.log('학생 클릭:', student)
+    navigate('/teacher/messages/compose')
   }
 
   // 필터링 및 정렬된 학생 목록
@@ -498,7 +493,6 @@ function TeacherDetail() {
                     <div
                       key={student.studentId}
                       className={`teacher-detail-student-card ${progress < 30 ? 'teacher-detail-student-card-low' : ''} ${isCompleted ? 'teacher-detail-student-card-completed' : ''} ${isExploring ? 'teacher-detail-student-card-exploring' : ''}`}
-                      onClick={() => handleStudentClick(student)}
                     >
                       <div 
                         className="teacher-detail-student-progress-circle"
@@ -544,7 +538,7 @@ function TeacherDetail() {
               type="button"
             >
               <span className="material-symbols-outlined">send</span>
-              <span>전체 메시지</span>
+              <span>공지 보내기</span>
             </button>
           </div>
         )}
@@ -696,17 +690,6 @@ function TeacherDetail() {
           
           <div className="teacher-sidebar-section">
             <h3 className="teacher-sidebar-section-title">설정</h3>
-            <button 
-              className="teacher-sidebar-item"
-              onClick={() => {
-                handleCloseSidebar()
-                console.log('설정')
-              }}
-              type="button"
-            >
-              <span className="material-symbols-outlined">settings</span>
-              <span className="teacher-sidebar-item-label">설정</span>
-            </button>
             <button 
               className="teacher-sidebar-item"
               onClick={() => {

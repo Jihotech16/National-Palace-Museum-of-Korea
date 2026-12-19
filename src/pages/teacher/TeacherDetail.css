@@ -209,21 +209,12 @@
   background: var(--student-card-bg);
   border: 1px solid var(--line);
   overflow: hidden;
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
-
-.teacher-detail-student-card:hover {
-  border-color: var(--line-strong);
 }
 
 .teacher-detail-student-card-low {
   border-color: var(--danger-soft);
 }
 
-.teacher-detail-student-card-low:hover {
-  border-color: var(--danger);
-}
 
 .teacher-detail-student-card-completed {
   --student-card-bg: var(--jade-soft);

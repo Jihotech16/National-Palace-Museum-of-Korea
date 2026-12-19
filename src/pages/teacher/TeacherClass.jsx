@@ -121,11 +121,6 @@ function TeacherClass() {
     }
   }
 
-  const handleSendMessage = () => {
-    // 전체 격려 메시지 보내기 (추후 구현)
-    console.log('전체 격려 메시지 보내기')
-  }
-
   const handleHome = () => {
     navigate('/teacher')
   }
@@ -570,17 +565,6 @@ function TeacherClass() {
           
           <div className="teacher-sidebar-section">
             <h3 className="teacher-sidebar-section-title">설정</h3>
-            <button 
-              className="teacher-sidebar-item"
-              onClick={() => {
-                handleCloseSidebar()
-                console.log('설정')
-              }}
-              type="button"
-            >
-              <span className="material-symbols-outlined">settings</span>
-              <span className="teacher-sidebar-item-label">설정</span>
-            </button>
             <button 
               className="teacher-sidebar-item"
               onClick={() => {
